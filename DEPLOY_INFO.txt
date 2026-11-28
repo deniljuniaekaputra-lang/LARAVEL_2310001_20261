@@ -1,0 +1,14 @@
+﻿# DEPLOY BACKEND LARAVEL
+
+## RAILWAY.APP (Recommended)
+
+1. Buka: https://railway.app/
+2. Login dengan GitHub
+3. New Project → Deploy from GitHub
+4. Pilih repo LARAVEL_2310001_20261
+5. Add MySQL database
+6. Set environment variables
+7. Generate domain
+8. Done!
+
+Lihat file: DEPLOY_BACKEND_RAILWAY.txt untuk detail lengkap

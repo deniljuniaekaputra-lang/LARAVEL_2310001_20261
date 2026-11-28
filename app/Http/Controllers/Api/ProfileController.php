@@ -42,10 +42,14 @@ class ProfileController extends Controller
         $user->no_hp = $request->no_hp;
         $user->save();
 
+        // Add photo_url to response
+        $userData = $user->toArray();
+        $userData['photo_url'] = $user->photo ? url('storage/' . $user->photo) : null;
+
         return response()->json([
             'success' => true,
             'message' => 'Profil berhasil diperbarui',
-            'user' => $user
+            'user' => $userData
         ]);
     }
 
@@ -93,11 +97,24 @@ class ProfileController extends Controller
      */
     public function updatePhoto(Request $request)
     {
+        // Debug logging
+        \Log::info('Photo upload attempt', [
+            'has_file' => $request->hasFile('photo'),
+            'all_files' => $request->allFiles(),
+            'all_input' => array_keys($request->all()),
+            'content_type' => $request->header('Content-Type'),
+            'user_id' => $request->user()?->id,
+        ]);
+
         $validator = Validator::make($request->all(), [
             'photo' => 'required|image|mimes:jpeg,png,jpg,webp|max:5120', // max 5MB
         ]);
 
         if ($validator->fails()) {
+            \Log::warning('Photo validation failed', [
+                'errors' => $validator->errors()->toArray(),
+            ]);
+            
             return response()->json([
                 'success' => false,
                 'message' => 'Validasi gagal',
@@ -118,13 +135,24 @@ class ProfileController extends Controller
             $user->photo = $photoPath;
             $user->save();
 
+            // Prepare response with full photo URL
+            $userData = $user->toArray();
+            $userData['photo_url'] = url('storage/' . $photoPath);
+
             return response()->json([
                 'success' => true,
                 'message' => 'Foto profil berhasil diperbarui',
-                'user' => $user,
-                'foto_url' => url('storage/' . $photoPath)
+                'user' => $userData
             ]);
         } catch (\Exception $e) {
+            // Log detailed error information for debugging
+            \Log::error('Profile Photo Upload Error', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'user_id' => $request->user()->id ?? null,
+            ]);
+
             return response()->json([
                 'success' => false,
                 'message' => 'Gagal memproses foto: ' . $e->getMessage()

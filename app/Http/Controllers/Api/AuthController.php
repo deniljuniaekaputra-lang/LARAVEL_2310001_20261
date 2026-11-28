@@ -16,7 +16,6 @@ class AuthController extends Controller
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users,email',
             'no_hp' => 'required|string|max:20',
-            'foto' => 'nullable|string|max:255',
             'password' => 'required|string|min:6|confirmed',
         ], [
             'name.required' => 'Nama lengkap wajib diisi.',
@@ -32,17 +31,20 @@ class AuthController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'no_hp' => $validated['no_hp'],
-            'foto' => $validated['foto'] ?? null,
             'password' => Hash::make($validated['password']),
         ]);
 
         $token = base64_encode($user->email . '|' . time() . '|' . uniqid());
 
+        // Add photo_url to response
+        $userData = $user->toArray();
+        $userData['photo_url'] = $user->photo ? url('storage/' . $user->photo) : null;
+
         return response()->json([
             'success' => true,
             'message' => 'Registrasi akun berhasil.',
             'token' => $token,
-            'user' => $user,
+            'user' => $userData,
         ], 201);
     }
 
@@ -68,19 +70,29 @@ class AuthController extends Controller
 
         $token = base64_encode($user->email . '|' . time() . '|' . uniqid());
 
+        // Add photo_url to response
+        $userData = $user->toArray();
+        $userData['photo_url'] = $user->photo ? url('storage/' . $user->photo) : null;
+
         return response()->json([
             'success' => true,
             'message' => 'Login berhasil.',
             'token' => $token,
-            'user' => $user,
+            'user' => $userData,
         ], 200);
     }
 
     public function profile(Request $request)
     {
+        $user = $request->user();
+        
+        // Add photo_url to response
+        $userData = $user->toArray();
+        $userData['photo_url'] = $user->photo ? url('storage/' . $user->photo) : null;
+
         return response()->json([
             'success' => true,
-            'user' => $request->user(),
+            'data' => $userData,
         ], 200);
     }
 

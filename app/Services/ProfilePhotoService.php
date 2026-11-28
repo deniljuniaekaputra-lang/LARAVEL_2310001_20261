@@ -16,6 +16,11 @@ class ProfilePhotoService
      */
     public function processAndSave(UploadedFile $file, ?string $oldPhotoPath = null): string
     {
+        // Check if GD library is available
+        if (!extension_loaded('gd')) {
+            throw new \Exception('GD library tidak tersedia. Silakan install PHP GD extension.');
+        }
+
         // Delete old photo if exists
         if ($oldPhotoPath && Storage::disk('public')->exists($oldPhotoPath)) {
             Storage::disk('public')->delete($oldPhotoPath);
@@ -36,6 +41,10 @@ class ProfilePhotoService
                 break;
             default:
                 throw new \Exception('Unsupported image type');
+        }
+
+        if (!$sourceImage) {
+            throw new \Exception('Gagal memproses gambar. File mungkin corrupt.');
         }
 
         // Get original dimensions
